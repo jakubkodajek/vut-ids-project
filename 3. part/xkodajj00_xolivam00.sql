@@ -11,6 +11,7 @@ DROP TABLE Titul CASCADE CONSTRAINTS;
 DROP TABLE Ctenar CASCADE CONSTRAINTS;
 
 
+
 -----------------------
 -- VYTVOŘENÍ TABULEK --
 -----------------------
