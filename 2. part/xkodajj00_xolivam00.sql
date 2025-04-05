@@ -1,3 +1,7 @@
+---------------------
+-- SMAZÁNÍ TABULEK --
+---------------------
+
 DROP TABLE Vypujcka CASCADE CONSTRAINTS;
 DROP TABLE Rezervace CASCADE CONSTRAINTS;
 DROP TABLE Casopis CASCADE CONSTRAINTS;
@@ -5,6 +9,11 @@ DROP TABLE Kniha CASCADE CONSTRAINTS;
 DROP TABLE Exemplar CASCADE CONSTRAINTS;
 DROP TABLE Titul CASCADE CONSTRAINTS;
 DROP TABLE Ctenar CASCADE CONSTRAINTS;
+
+
+-----------------------
+-- VYTVOŘENÍ TABULEK --
+-----------------------
 
 -- Generalizace-specializace:
 -- Tabulka Ctenar reprezentuje všechny uživatele knihovny.
@@ -89,43 +98,179 @@ CREATE TABLE Vypujcka (
     FOREIGN KEY (ID_exemplar) REFERENCES Exemplar(ID_exemplar) ON DELETE CASCADE
 );
 
--- Čtenář (běžný uživatel)
+
+
+----------------
+-- IMPORT DAT --
+----------------
+
+-- Čtenáři
+-- Čtenář 1
 INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
 VALUES (1, 'Jan Novák', 'jan.novak@example.com', '123456789', 'Brno, Česká 1', 0, NULL);
 
--- Pracovník knihovny
+-- Čtenář 2
+INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
+VALUES (3, 'Lucie Četlová', 'lucie.cetlova@example.com', '741852963', 'Brno, Čtecí 12', 0, NULL);
+
+-- Čtenář 3
+INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
+VALUES (4, 'Martin Půjčovný', 'martin.pujcovny@example.com', '963852741', 'Brno, Vypůjční 8', 0, NULL);
+
+-- Pracovníci
+-- Pracovník 1
 INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
 VALUES (2, 'Eva Knihovnická', 'eva.knihovnicka@example.com', '987654321', 'Brno, Knihovní 5', 1, 'Knihovník');
 
--- Titul jako kniha
+-- Pracovník 2
+INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
+VALUES (5, 'Tomáš Archivář', 'tomas.archivar@example.com', '555666777', 'Brno, Archivační 2', 1, 'Archivář');
+
+-- Pracovník 3
+INSERT INTO Ctenar (ID_ctenar, Jmeno, Email, Telefon, Adresa, JePracovnik, Pozice)
+VALUES (6, 'Jana Správcová', 'jana.spravcova@example.com', '444333222', 'Brno, Správní 3', 1, 'Správce systému');
+
+-- Knihy
+-- Kniha 1 (původní)
 INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
 VALUES (10, 'SQL v praxi', 'IT Press', TO_DATE('2020-03-15', 'YYYY-MM-DD'), 2);
-
--- Titul jako časopis
-INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
-VALUES (11, 'Tech Zpravodaj', 'TechMedia', TO_DATE('2022-11-01', 'YYYY-MM-DD'), 2);
-
--- Kniha
 INSERT INTO Kniha (ID_titul, Autor, Zanr, ISBN)
 VALUES (10, 'Petr Databázník', 'IT', '9788025122414');
 
--- Časopis
+-- Kniha 2
+INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
+VALUES (12, 'Databázové systémy', 'Edice FIT', TO_DATE('2021-09-01', 'YYYY-MM-DD'), 5);
+INSERT INTO Kniha (ID_titul, Autor, Zanr, ISBN)
+VALUES (12, 'Josef Relačník', 'Vzdělávání', '9788025129999');
+
+-- Kniha 3
+INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
+VALUES (14, 'NoSQL trendy', 'Tech Future', TO_DATE('2023-02-10', 'YYYY-MM-DD'), 6);
+INSERT INTO Kniha (ID_titul, Autor, Zanr, ISBN)
+VALUES (14, 'Marek Mongo', 'Technologie', '9788025138888');
+
+-- Časopisy
+-- Časopis 1 (původní)
+INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
+VALUES (11, 'Tech Zpravodaj', 'TechMedia', TO_DATE('2022-11-01', 'YYYY-MM-DD'), 2);
 INSERT INTO Casopis (ID_titul, Cislo_vydani, ISSN)
 VALUES (11, '11/2022', '1212-5520');
 
+-- Časopis 2
+INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
+VALUES (13, 'Hardware Weekly', 'HW Pub', TO_DATE('2023-05-01', 'YYYY-MM-DD'), 5);
+INSERT INTO Casopis (ID_titul, Cislo_vydani, ISSN)
+VALUES (13, '5/2023', '1337-8901');
+
+-- Časopis 3
+INSERT INTO Titul (ID_titul, Nazev, Vydavatel, Datum_vydani, ID_pracovnik)
+VALUES (15, 'IT Revue', 'InfoSys', TO_DATE('2024-01-20', 'YYYY-MM-DD'), 6);
+INSERT INTO Casopis (ID_titul, Cislo_vydani, ISSN)
+VALUES (15, '1/2024', '1444-7788');
+
 -- Exempláře
+-- Kniha: 3 exempláře
 INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
-VALUES (100, 10, 0, 2);  -- Kniha
-
+VALUES (100, 10, 0, 2);
 INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
-VALUES (101, 11, 0, 2);  -- Časopis
+VALUES (102, 12, 0, 5);
+INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
+VALUES (104, 14, 0, 6);
 
--- Rezervace (běžný čtenář rezervuje knihu)
+-- Časopis: 3 exempláře
+INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
+VALUES (101, 11, 0, 2);
+INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
+VALUES (103, 13, 0, 5);
+INSERT INTO Exemplar (ID_exemplar, ID_titul, JeVypujceny, ID_pracovnik)
+VALUES (105, 15, 0, 6);
+
+-- Rezervace
+-- Jan Novák rezervuje SQL
 INSERT INTO Rezervace (ID_rezervace, Datum, Stav, ID_ctenar, ID_titul, ID_pracovnik)
 VALUES (1000, TO_DATE('2024-03-30', 'YYYY-MM-DD'), 'Aktivní', 1, 10, 2);
 
--- Výpůjčka
+-- Lucie rezervuje časopis
+INSERT INTO Rezervace (ID_rezervace, Datum, Stav, ID_ctenar, ID_titul, ID_pracovnik)
+VALUES (1001, TO_DATE('2024-04-01', 'YYYY-MM-DD'), 'Zrušená', 3, 11, 5);
+
+-- Martin rezervuje jinou knihu
+INSERT INTO Rezervace (ID_rezervace, Datum, Stav, ID_ctenar, ID_titul, ID_pracovnik)
+VALUES (1002, TO_DATE('2024-04-02', 'YYYY-MM-DD'), 'Vyřízená', 4, 12, 6);
+
+-- Výpůjčky
+-- Výpůjčka Jan
 INSERT INTO Vypujcka (ID_ctenar, ID_pracovnik, ID_exemplar, Datum_vypujceni)
 VALUES (1, 2, 100, TO_DATE('2024-03-29', 'YYYY-MM-DD'));
+
+-- Výpůjčka Lucie
+INSERT INTO Vypujcka (ID_ctenar, ID_pracovnik, ID_exemplar, Datum_vypujceni)
+VALUES (3, 5, 102, TO_DATE('2024-04-01', 'YYYY-MM-DD'));
+
+-- Výpůjčka Martin
+INSERT INTO Vypujcka (ID_ctenar, ID_pracovnik, ID_exemplar, Datum_vypujceni)
+VALUES (4, 6, 104, TO_DATE('2024-04-03', 'YYYY-MM-DD'));
+
+
+
+------------
+-- DOTAZY --
+------------
+
+-- Spojení 2 tabulek
+-- Zobrazení všech rezervací a jmen čtenářů, kteří je vytvořili
+SELECT R.ID_rezervace, R.Stav, C.Jmeno
+FROM Rezervace R
+JOIN Ctenar C ON R.ID_ctenar = C.ID_ctenar;
+
+-- Výpis všech titulů a pracovníků knihovny, kteří je do systému zadali
+SELECT T.Nazev, C.Jmeno AS Pracovnik
+FROM Titul T
+JOIN Ctenar C ON T.ID_pracovnik = C.ID_ctenar;
+
+-- Spojení 3 tabulek
+-- Výpis všech výpůjček s názvy titulů, které si čtenáři vypůjčili
+SELECT V.ID_vypujcka, V.Datum_vypujceni, T.Nazev
+FROM Vypujcka V
+JOIN Exemplar E ON V.ID_exemplar = E.ID_exemplar
+JOIN Titul T ON E.ID_titul = T.ID_titul;
+
+-- GROUP BY
+-- Počet výpůjček, které provedl každý čtenář
+SELECT C.Jmeno, COUNT(*) AS Pocet_vypujcek
+FROM Vypujcka V
+JOIN Ctenar C ON V.ID_ctenar = C.ID_ctenar
+GROUP BY C.Jmeno;
+
+-- Kolik rezervací je v každém stavu (Aktivní, Zrušená, ...)
+SELECT Stav, COUNT(*) AS Pocet_rezervaci
+FROM Rezervace
+GROUP BY Stav;
+
+-- EXISTS
+-- Výpis čtenářů, kteří mají alespoň jednu rezervaci
+SELECT C.Jmeno
+FROM Ctenar C
+WHERE EXISTS (
+    SELECT 1 FROM Rezervace R WHERE R.ID_ctenar = C.ID_ctenar
+);
+
+-- IN
+-- Výpis výpůjček, které provedli čtenáři, jež mají aktivní rezervaci
+SELECT V.ID_vypujcka, V.ID_ctenar
+FROM Vypujcka V
+WHERE V.ID_ctenar IN (
+    SELECT ID_ctenar FROM Rezervace WHERE Stav = 'Aktivní'
+);
+
+
+
+
+
+
+
+
+
+
 
 
