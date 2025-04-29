@@ -444,9 +444,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON Vypujcka TO XOLIVAM00;
 
 
 
------------------------------
--- MATERIALIZED VIEW
------------------------------
+-----------------------
+-- MATERIALIZED VIEW --
+-----------------------
 
 -- Následující část je určena pro mého spolupracovníka
 -- (XOLIVAM00) - vytvoření materializovaného pohledu
