@@ -263,15 +263,3 @@ FROM Vypujcka V
 WHERE V.ID_ctenar IN (
     SELECT ID_ctenar FROM Rezervace WHERE Stav = 'Aktivní'
 );
-
-
-
-
-
-
-
-
-
-
-
-
