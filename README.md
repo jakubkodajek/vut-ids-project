@@ -5,7 +5,7 @@
 viz ER diagram
 
 ## 2. Part
-Pokud v ER diagramu je vztah 1:N, tak v tabulka, kde je kardinalita N, musí obsahovat cizí klíč (foreign key) na tabulku, kde je kardinalita 1
+Pokud je v ER diagramu vztah 1:N, tak musí tabulka s kardinalitou N obsahovat cizí klíč (foreign key) na tabulku s kardinalitou 1
 
 ### Smazání tabulek
 
@@ -63,7 +63,7 @@ CREATE TABLE Vypujcka (
 
 **`ID_pracovnik INT NOT NULL` & `FOREIGN KEY (ID_ctenar) REFERENCES Ctenar(ID_ctenar) ON DELETE CASCADE`**
 
-- `ID_pracovnik INT NOT NULL` - títmo říkáme, že v tabulece bude existovat sloupec ID_exemplar typu INT a musí být vždy vyplněn, ale zatím se nijak neurčuje jeho vztah k jiné tabulce
+- `ID_pracovnik INT NOT NULL` - títmo říkáme, že v tabulce bude existovat sloupec ID_exemplar typu INT a musí být vždy vyplněn, ale zatím se nijak neurčuje jeho vztah k jiné tabulce
 
 - `FOREIGN KEY (ID_ctenar) REFERENCES Ctenar(ID_ctenar) ON DELETE CASCADE` - říká, že ID_exemplar není jen nějaké číslo, ale musí odpovídat existujícímu záznamu v tabulce Exemplar, konkrétně ve sloupci ID_exemplar
 
@@ -80,4 +80,268 @@ VALUES (<hodnota1>, <hodnota2>, ...);
 - Pak vloží příslušné hodnoty pomocí `VALUES`
 
 ## 3. Part
+
+### Dotazování nad tabulkami
+**Příkaz:**
+```sql
+SELECT sloupce_tabulky
+FROM tabulka1
+[JOIN tabulka2 ON podmínka]
+[WHERE podmínka]
+[GROUP BY sloupce_tabulky]
+[ORDER BY sloupce_tabulky];
+```
+- `SELECT` - říká, které sloupce chceme získat
+- `FROM` - označuje výchozí tabulku ze které sloupce vybíráme
+- `JOIN` - spojuje další tabulku přes cizí klíč
+- `ON` - podmínka pro spojení tabulek
+- `WHERE` - filtr pro sloupce podle podmínky
+- `GROUP BY` - seskupení řádků podle určitého sloupce
+- `ORDER BY` - seřazení výsledků
+
+**Příklad 1 (Počet výpůjček, které provedl každý čtenář)**:
+```sql
+SELECT C.Jmeno, COUNT(*) AS Pocet_vypujcek
+FROM Vypujcka V
+JOIN Ctenar C ON V.ID_ctenar = C.ID_ctenar
+GROUP BY C.Jmeno;
+```
+**Popis příkladu:**
+- `SELECT C.Jmeno, COUNT(*) AS Pocet_vypujcek` - výběr 2 sloupců, Jmeno z tabulky C a počet řádků v tabulce Vypujcka, tu přejmenuje na Pocet_vypujcek
+- `FROM Vypujcka V` - výchozí tabulka Vypujcka alias V
+- `JOIN Ctenar C ON V.ID_ctenar = C.ID_ctenar` - spojuje tabulku Ctenar alias C s tabulkou V podle cizího klíče ID_ctenar
+- `GROUP BY C.Jmeno` - provede seskupení výsledných sloupců podle jména čtenáře a COUNT(*) se bude počítat pro každého čtenáře samostatně
+
+**Příklad 2 (Výpis výpůjček, které provedli čtenáři, jež mají aktivní rezervaci)**:
+```sql
+SELECT V.ID_vypujcka, V.ID_ctenar
+FROM Vypujcka V
+WHERE V.ID_ctenar IN (
+    SELECT ID_ctenar FROM Rezervace WHERE Stav = 'Aktivní'
+);
+```
+**Popis příkladu:**
+- `SELECT V.ID_vypujcka, V.ID_ctenar` - výběr 2 sloupců z tabulky V
+- `FROM Vypujcka V` - výchozí tabulka Vypujcka alias V
+- `WHERE V.ID_ctenar IN` - filtruje takové sloupce, ve kterých ID_ctenar splňuje podmínku
+- `(SELECT ID_ctenar FROM Rezervace WHERE Stav = 'Aktivní )'` - podmínka, kterou splňují pouze sloupce ID_ctenar z tabulky Rezervace u kterých je hodnota sloupce Stav rovna hodnotě 'Aktivní'
+
 ## 4. Part
+
+### Triggers
+
+**Příkaz:**
+```sql
+CREATE OR REPLACE TRIGGER nazev_triggeru
+BEFORE|AFTER INSERT|UPDATE[OF sloupec]|DELETE ON cilova_tabulka
+FOR EACH ROW
+[DECLARE promenna_typ datovy_typ];
+BEGIN
+    -- logika triggeru
+END;
+```
+- `CREATE OR REPLACE TRIGGER nazev_triggeru` - vytvoří trigger nebo nahradí trigger se stejným jménem
+- `BEFORE|AFTER` - čas spuštění triggeru
+- `INSERT|UPDATE[OF sloupec]|DELETE` - operace při které je trigger spuštěn
+- `ON cilova_tabulka` - tabulka pro kterou trigger funguje
+- `FOR EACH ROW` - trigger se spustí pro každou změnu řádku zvlášť
+- `DECLARE promenna_typ datovy_typ` - deklaruje pomocnou proměnnou pro logiku triggeru
+- `BEGIN END` - tělo triggeru do kterého se zapisuje jeho logika
+
+**Příklad (Trigger pro kontrolu dostupnosti exempláře před vložením rezervace)**:
+```sql
+CREATE OR REPLACE TRIGGER kontrola_volneho_exemplare
+BEFORE INSERT ON Rezervace
+FOR EACH ROW
+DECLARE
+    pocet_volnych NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO pocet_volnych
+    FROM Exemplar
+    WHERE ID_titul = :NEW.ID_titul
+      AND JeVypujceny = 0;
+    IF pocet_volnych = 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Není k dispozici žádný volný exemplář tohoto titulu.');
+    END IF;
+END;
+/
+```
+**Popis příkladu:**
+- `CREATE OR REPLACE TRIGGER kontrola_volneho_exemplare` - vytvoření triggeru se jménem kontrola_volneho_exemplare
+- `BEFORE INSERT ON Rezervace` - trigger se spustí před vložením hodnoty do tabulky Rezervace
+- `FOR EACH ROW` - trigger se spustí pro každý změněný řádek zvlášť
+- `DECLARE pocet_volnych NUMBER` - deklarace pomocné proměnné pocet_volnych datového typu NUMBER
+- `SELECT COUNT(*)` `INTO pocet_volnych` `FROM Exemplar` `WHERE ID_titul = :NEW.ID_titul AND JeVypujceny = 0;` - počítá řádky odpovídající podmínce ve WHERE, tudíž počítá každé ID_titul z tabulky Exemplar, které mají stejnou hodnotu ID_titul jako ID_titul, který se právě snažíme vložit a zárověn jeho hodnota JeVypujceny se rovná 0 (nevypůjčený). Výsledná hodnota je pomocí INTO vložena do pomocné proměnné pocet_volnych 
+- `IF pocet_volnych = 0` `THEN RAISE_APPLICATION_ERROR(-20001, 'Není k dispozici žádný volný exemplář tohoto titulu.');` `END IF;` - podmínka zjišťuje dostupnost exempláře, pokud je hodnota proměnné 0, nastává chyba
+
+### Procedury
+
+**Příkaz:**
+```sql
+CREATE OR REPLACE PROCEDURE nazev_procedury (
+    vstupni_parametry
+) IS
+    [pomocna_promenna typ_promenne;]
+BEGIN
+EXCEPTION
+END;
+/
+```
+- `CREATE OR REPLACE PROCEDURE nazev_procedury` - vytvoří proceduru nebo nahradí proceduru se stejným jménem
+- `(vstupni_parametry) IS` - vstupni parametry procedury
+- `pomocna_promenna typ_promenne` - deklarace pomocných proměnných
+- `BEGIN EXCEPTION END` - tělo procedury, EXCEPTION obsahuje logiku programu při chybě
+
+**Příklad (Procedura pro aktualizaci e-mailu čtenáře)**:
+```sql
+CREATE OR REPLACE PROCEDURE aktualizuj_email_ctenare(
+    p_id_ctenar IN Ctenar.ID_ctenar%TYPE,
+    p_novy_email IN Ctenar.Email%TYPE
+) IS pocet_ctenaru NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO pocet_ctenaru
+    FROM Ctenar
+    WHERE ID_ctenar = p_id_ctenar;
+    IF pocet_ctenaru = 0 THEN
+        RAISE_APPLICATION_ERROR(-20002, 'Čtenář s tímto ID neexistuje.');
+    ELSE
+        UPDATE Ctenar
+        SET Email = p_novy_email
+        WHERE ID_ctenar = p_id_ctenar;
+        DBMS_OUTPUT.PUT_LINE('E-mail čtenáře byl úspěšně aktualizován.');
+    END IF;
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Chyba při aktualizaci e-mailu: ' || SQLERRM);
+END;
+/
+```
+**Popis příkladu:**
+- `CREATE OR REPLACE PROCEDURE aktualizuj_email_ctenare` - vytvoření nebo nahrazení procedury se jménem aktualizuj_email_ctenare
+- `p_id_ctenar IN Ctenar.ID_ctenar%TYPE,` `p_novy_email IN Ctenar.Email%TYPE` - vstupní parametry s typem podle typu uvedeném v tabulce
+- `IS pocet_ctenaru NUMBER` - deklarace pomocné proměnné pocet_ctenaru typu NUMBER
+- `SELECT COUNT(*)` `INTO pocet_ctenaru` `FROM Ctenar` `WHERE ID_ctenar = p_id_ctenar` - vybírá počet řádků z tabulky Ctenar, které obsahují sloupec ID_ctenar s hodnotou parametru p_id_ctenar a hodnotu ukladá do proměnné pocet_ctenaru
+- v bloku podmínky `IF pocet_ctenaru = 0 THEN` se při nulové hodnotě vyvolává chyba, při jiné hodnotě se aktualizuje sloupec Email v tabulce Ctenar v řádku s hodnotou p_id_ctenar ve sloupci ID_ctenar
+
+### INDEX
+**Příkaz:**
+```sql
+CREATE INDEX nazev_indexu
+ON nazev_tabulky(sloupec_v_tabulce);
+```
+- slouží pro urychlení vyhledávání v tabulkách
+
+### EXPLAIN PLAN
+
+**Příkaz:**
+```sql
+EXPLAIN PLAN FOR
+SELECT ...
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+```
+- `EXPLAIN PLAN FOR` - analyzuje postup pro provedení dotazu (nespouští ho)
+- `SELECT ...` - dotaz
+- `SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);` - zobrazí plán dotazu v čitelné formě
+
+**Příklad:**
+```sql
+EXPLAIN PLAN FOR
+SELECT C.Jmeno, COUNT(V.ID_vypujcka) AS Pocet_vypujcek
+FROM Vypujcka V
+JOIN Ctenar C ON V.ID_ctenar = C.ID_ctenar
+GROUP BY C.Jmeno;
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
+```
+**Popis příkladu:**
+- analyzuje postup pro provedení dotazu
+- `SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY)` - po vytvoření indexu Oracle místo TABLE ACCESS FULL použije rychlejší INDEX RANGE SCAN na tabulce Vypujcka
+
+### GRANT
+
+**Příkaz:**
+```sql
+GRANT opravneni, ...
+ON nazev_objektu
+TO jmeno_uzivatele;
+```
+
+**Příklad (GRANT přístupových práv pro tabulku Ctenar druhému členovi týmu)**:
+```sql
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON Ctenar
+TO XOLIVAM00;
+```
+
+### MATERIALIZED VIEW
+
+**Příkaz:**
+```sql
+CREATE MATERIALIZED VIEW nazev_view
+BUILD IMMEDIATE
+REFRESH [COMPLETE|FAST|FORCE]
+AS
+SELECT ...
+```
+
+**Příklad (vytvoření materializovaného pohledu)**:
+```sql
+CREATE MATERIALIZED VIEW VolneExemplare_mv
+BUILD IMMEDIATE
+REFRESH COMPLETE
+AS
+SELECT ID_exemplar, ID_titul
+FROM XKODAJJ00.Exemplar
+WHERE JeVypujceny = 0;
+```
+**Popis příkladu:**
+- `CREATE MATERIALIZED VIEW VolneExemplare_mv` - vytvoří view s názvem VolneExemplare_mv
+- `BUILD IMMEDIATE` - view se ihned naplní daty po vytvoření
+- `REFRESH COMPLETE` - při refresh se obnoví celý obsah
+- `AS SELECT ID_exemplar, ID_titul` `FROM XKODAJJ00.Exemplar` `WHERE JeVypujceny = 0;` - uloží veškeré exempláře, které momentálně nejsou vypůjčené
+
+### WITH + CASE
+
+**Příkaz:**
+```sql
+WITH nazev_vyberu AS (
+    SELECT ... FROM ...
+)
+SELECT
+    sloupec,
+    CASE
+        WHEN podminka1 THEN 'vysledek1'
+        WHEN podminka2 THEN 'vysledek2'
+        ELSE 'vychozi'
+    END AS alias
+FROM nazev_vyberu;
+```
+- `WITH nazev_vyberu AS (SELECT ... FROM ...)` - definuje dočasnou tabulku, se kterou se manipuluje
+- `SELECT sloupec,` `FROM nazev_vyberu;` - vybírá sloupce
+- `CASE WHEN podminka1 THEN 'vysledek1' WHEN podminka2 THEN 'vysledek2' ELSE 'vychozi' END AS alias` - podle hodnoty sloupce sloupec se vybere hodnota pro sloupec alias
+
+**Příklad**:
+```sql
+WITH RezervaceSeStavem AS (
+    SELECT ID_rezervace, Datum, Stav
+    FROM Rezervace
+)
+SELECT 
+    ID_rezervace,
+    Datum,
+    CASE Stav
+        WHEN 'Aktivní' THEN 'Čekající rezervace'
+        WHEN 'Zrušená' THEN 'Zrušená rezervace'
+        WHEN 'Vyřízená' THEN 'Dokončená rezervace'
+        WHEN 'Expirovaná' THEN 'Neplatná rezervace'
+        ELSE 'Neznámý stav'
+    END AS Popis_stavu
+FROM RezervaceSeStavem;
+```
+**Popis příkladu:**
+- `WITH RezervaceSeStavem AS` - 
+- `(SELECT ID_rezervace, Datum, Stav FROM Rezervace)` - 
+- `SELECT ID_rezervace, Datum,` `CASE Stav ... END AS Popis_stavu` `FROM RezervaceSeStavem` - vybírá z tabulky RezervaceSeStavem sloupce ID_rezervace, Datum a Stav takový, který splňuje podmínku v CASE, výsledný sloupec se pak jmenuje Popis_stavu
