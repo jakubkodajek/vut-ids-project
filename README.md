@@ -128,8 +128,12 @@ WHERE V.ID_ctenar IN (
 
 ## 4. Part
 
-### Triggers
-
+### Triggers
+Speciální objekt, který se automaticky spustí při určité události na konkrétní tabulce nebo pohledu – například když někdo:
+- vloží nový řádek (INSERT)
+- aktualizuje existující řádek (UPDATE)
+- nebo smaže řádek (DELETE)
+- 
 **Příkaz:**
 ```sql
 CREATE OR REPLACE TRIGGER nazev_triggeru
@@ -175,7 +179,9 @@ END;
 - `SELECT COUNT(*)` `INTO pocet_volnych` `FROM Exemplar` `WHERE ID_titul = :NEW.ID_titul AND JeVypujceny = 0;` - počítá řádky odpovídající podmínce ve WHERE, tudíž počítá každé ID_titul z tabulky Exemplar, které mají stejnou hodnotu ID_titul jako ID_titul, který se právě snažíme vložit a zárověn jeho hodnota JeVypujceny se rovná 0 (nevypůjčený). Výsledná hodnota je pomocí INTO vložena do pomocné proměnné pocet_volnych 
 - `IF pocet_volnych = 0` `THEN RAISE_APPLICATION_ERROR(-20001, 'Není k dispozici žádný volný exemplář tohoto titulu.');` `END IF;` - podmínka zjišťuje dostupnost exempláře, pokud je hodnota proměnné 0, nastává chyba
 
-### Procedury
+### Procedury
+
+Procedura je jako funkce v programovacím jazyce – napíšeš ji jednou a pak ji voláš, kdykoli chceš udělat nějakou databázovou operaci (např. aktualizaci, výpis, kontrolu...).
 
 **Příkaz:**
 ```sql
@@ -226,14 +232,18 @@ END;
 - v bloku podmínky `IF pocet_ctenaru = 0 THEN` se při nulové hodnotě vyvolává chyba, při jiné hodnotě se aktualizuje sloupec Email v tabulce Ctenar v řádku s hodnotou p_id_ctenar ve sloupci ID_ctenar
 
 ### INDEX
+
+Slouží ke zrychlení vyhledávání a dotazů. Funguje velmi podobně jako rejstřík v knize – místo čtení celé knihy najdeš stránku podle klíčového slova rychle díky rejstříku.
+
 **Příkaz:**
 ```sql
 CREATE INDEX nazev_indexu
 ON nazev_tabulky(sloupec_v_tabulce);
 ```
-- slouží pro urychlení vyhledávání v tabulkách
 
 ### EXPLAIN PLAN
+
+Nástroj v Oracle (a jiných databázích), který ti ukáže, jakým způsobem databáze plánuje provést daný SQL dotaz.
 
 **Příkaz:**
 ```sql
@@ -262,6 +272,8 @@ SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY);
 
 ### GRANT
 
+Přiřazení přístupových práv jinému uživateli.
+
 **Příkaz:**
 ```sql
 GRANT opravneni, ...
@@ -276,7 +288,9 @@ ON Ctenar
 TO XOLIVAM00;
 ```
 
-### MATERIALIZED VIEW
+### MATERIALIZED VIEW
+
+Speciálního typu pohledu, který fyzicky ukládá data (na rozdíl od běžného pohledu, který je jen uložený dotaz).
 
 **Příkaz:**
 ```sql
