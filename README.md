@@ -1,4 +1,6 @@
-# IDS_Project
+# vut-ids-project
+
+Team project for the IDS (Database Systems) course at FIT VUT. A database for a library system, built over four parts from the ER diagram to the SQL scripts.
 
 ## 1. Part
 
